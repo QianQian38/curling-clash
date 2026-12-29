@@ -22,6 +22,11 @@ import { DOSSIER_MAX_BYTES, DOSSIER_MAX_IMAGES, DossierError, GAME_PATH_MAX_BYTE
 const here = fileURLToPath(new URL('.', import.meta.url));
 const out = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// Curling Clash entry: a single-page curling game against an AI opponent.
+// The game lives in game/index.html and runs offline with no network requests.
+const ENTRY_NAME = 'Curling Clash';
+console.log(`Packing ${ENTRY_NAME} for the make.fun curling bounty into ${out}`);
+
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'game'), join(out, 'game'), { recursive: true });
 mkdirSync(join(out, 'screenshots'), { recursive: true });
