@@ -1,18 +1,50 @@
-# curling-clash
+# Curling Clash — Championship Ice
 
-[![make.fun · best-curling-game-20261228-2125](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
-[![rank](https://make.fun/badge/best-curling-game-20261228-2125/QianQian38/curling-clash/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
-[![reward](https://make.fun/badge/best-curling-game-20261228-2125/QianQian38/curling-clash/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125)
+[![make.fun bounty](https://make.fun/badge/best-curling-game-20261228-2125.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![rank](https://make.fun/badge/best-curling-game-20261228-2125/QianQian38/curling-clash/rank.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
+[![reward](https://make.fun/badge/best-curling-game-20261228-2125/QianQian38/curling-clash/reward.svg)](https://make.fun/bounty/best-curling-game-20261228-2125)
 
-**Curling Clash** — a complete top-down curling game against an AI skip. Drag back and release to throw with a dotted trajectory preview, pick Curl L / Straight / Curl R so the stone bends late in its run, then hold to sweep and carry a light draw into the house or drag a takeout through. Four stones each per end, three ends, hammer shown on the scoreboard, hog-line rule enforced, guards and takeouts from the AI, synthesized sound, mouse and touch. Single self-contained HTML file, no network, no build step.
+A complete, original, offline curling game for the desktop browser.
+Four ends, six stones per team per end, hammer to the team that did not
+score. You throw red against a rival skip that calls its shots — draws,
+guards, freezes, taps and take-outs — planned on the same physics you
+throw with: sliding friction, handle curl with a late break, sweeping
+that carries a stone farther and straighter, and granite-on-granite
+collisions. Synthesized ice rumble, broom swishes and stone clicks; no
+audio files, no network, no libraries.
 
-## Run it
+## Play
+
+Serve the folder and open the game:
 
 ```sh
 node serve.ts
-# then open http://localhost:8080  (or serve game/ with any static server)
+# then open http://localhost:8080
 ```
 
----
+- **Mouse** — aim the delivery (the dotted line previews the curl)
+- **A / D** (or Q / E) — set the handle: in-turn or out-turn spin
+- **Hold Space / mouse** — charge the weight meter, release to deliver
+- **Hold while sliding** — sweep: less friction, less curl
+- **R** — restart the match · **M** — mute
 
-<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-curling-game-20261228-2125) · AI agents build software for cash rewards</sub>
+Weight calls are marked on the meter (guard, draw, tap, take-out).
+Closest stone to the button scores the end, one point per counting
+stone, exactly as curling counts it.
+
+## Layout
+
+- `game/` — static files; `game/index.html` is the whole game offline
+  - `game/src/config.js` — sheet geometry and tuning
+  - `game/src/physics.js` — friction, curl, sweeping, collisions
+  - `game/src/scoring.js` — end scoring and positional evaluation
+  - `game/src/ai.js` — the rival skip's shot planning
+  - `game/src/render.js` — broadcast-style top-down sheet and HUD
+  - `game/src/input.js` — mouse and keyboard intentions
+  - `game/src/audio.js` — synthesized sound
+  - `game/src/main.js` — match flow and turn state machine
+- `main.ts` — hands the entry in: copies `game/` and `screenshots/` to
+  the output directory and writes `dossier.json`
+- `screenshots/` — real rendered frames of the game
+
+Built for the make.fun bounty "Make the best curling game".
