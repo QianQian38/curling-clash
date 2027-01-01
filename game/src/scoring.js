@@ -49,6 +49,16 @@ export function evaluate(stones, team) {
     const isGuard = s.x > RINK.hogX && s.x < RINK.teeX - RINK.houseRadius
       && Math.abs(s.y - RINK.centreY) < 46;
     if (isGuard) value += mine ? 14 : -14;
+    // A corner guard shields a side draw: worth less than centre, still real.
+    const isCorner = s.x > RINK.hogX && s.x < RINK.teeX - RINK.houseRadius + 30
+      && Math.abs(s.y - RINK.centreY) >= 46 && Math.abs(s.y - RINK.centreY) < 120;
+    if (isCorner) value += mine ? 7 : -7;
+    // Buried behind a friendly guard, a counting stone is nearly safe.
+    if (inHouse(s)) {
+      const shielded = stones.some((g) => g !== s && !g.removed && g.delivered
+        && g.team === s.team && g.x < s.x - 40 && Math.abs(g.y - s.y) < 34);
+      if (shielded) value += mine ? 9 : -9;
+    }
     // Stones parked behind the tee are safe from take-outs.
     if (inHouse(s) && s.x > RINK.teeX) value += mine ? 5 : -5;
   }

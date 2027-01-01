@@ -6,6 +6,11 @@ import { PHYSICS, RINK } from './config.js';
 
 let nextId = 1;
 
+// Current ice conditions, set by the game at the start of each end.
+let ice = { friction: 1, curl: 1 };
+export function setIce(report) { ice = { friction: report.friction, curl: report.curl }; }
+export const iceNow = () => ice;
+
 /** Create a stone resting in the hack, ready to deliver. */
 export function makeStone(team) {
   return {
@@ -15,6 +20,7 @@ export function makeStone(team) {
     angle: 0,           // handle orientation, for rendering rotation
     moving: false, delivered: false, removed: false,
     swept: false,       // currently being swept (set by the game each frame)
+    trail: [],          // recent positions, for the ice-trail render
   };
 }
 
@@ -60,12 +66,12 @@ function integrate(s, dt) {
   const ux = s.vx / speed, uy = s.vy / speed;
   // Curl: a rotating stone bends toward its handle side, more as it slows
   // (the classic late break). Sweeping straightens and extends the run.
-  const curlAccel = (s.swept ? PHYSICS.sweptCurl : PHYSICS.curl) * s.spin;
+  const curlAccel = (s.swept ? PHYSICS.sweptCurl : PHYSICS.curl) * ice.curl * s.spin;
   const lateBreak = 0.55 + 0.9 * Math.max(0, 1 - speed / 340);
   s.vx += -uy * curlAccel * lateBreak * dt;
   s.vy += ux * curlAccel * lateBreak * dt;
   // Friction opposes travel; swept ice is slicker.
-  const decel = s.swept ? PHYSICS.sweptFriction : PHYSICS.friction;
+  const decel = (s.swept ? PHYSICS.sweptFriction : PHYSICS.friction) * ice.friction;
   const next = Math.max(0, speed - decel * dt);
   const scale = speed > 0 ? next / speed : 0;
   s.vx *= scale; s.vy *= scale;

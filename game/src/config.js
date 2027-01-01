@@ -42,6 +42,31 @@ export const PHYSICS = {
   maxPower: 560,       // take-out weight
 };
 
+export const DIFFICULTIES = {
+  club:  { id:'club',  name:'CLUB',  blurb:'a friendly skip',        wobble:15, powerErr:0.06,  noise:22 },
+  pro:   { id:'pro',   name:'PRO',   blurb:'a tour regular',         wobble:8,  powerErr:0.035, noise:7 },
+  world: { id:'world', name:'WORLD', blurb:'a world champion skip',  wobble:3.5,powerErr:0.016, noise:2 },
+};
+
+// The ice changes between ends, as it does in a real arena: keen ice runs
+// long and curls more, heavy ice dies early and holds its line.
+export const ICE_REPORTS = [
+  { name:'KEEN ICE',     note:'fast ice — stones run long, curl bites late', friction:0.92, curl:1.16 },
+  { name:'STANDARD ICE', note:'true championship ice',                        friction:1.0,  curl:1.0 },
+  { name:'HEAVY ICE',    note:'slow ice — throw firmer, line holds',          friction:1.09, curl:0.84 },
+  { name:'STANDARD ICE', note:'true championship ice',                        friction:1.0,  curl:1.0 },
+];
+
+// On-screen handle buttons (touch friendly), drawn by render.js.
+export const SPIN_BUTTONS = [
+  { id:'in',  x:56,  y:596, w:104, h:30, label:'◀ IN-TURN' },
+  { id:'out', x:172, y:596, w:104, h:30, label:'OUT-TURN ▶' },
+];
+
+export const DIFFICULTY_CARDS = ['club', 'pro', 'world'].map((id, i) => ({
+  id, x: STAGE.width / 2 - 330 + i * 230, y: 448, w: 200, h: 64,
+}));
+
 export const COLORS = {
   ice: '#eaf4fb', iceDeep: '#d7e9f5', line: '#7fb2d9', hog: '#d7263d',
   board: '#123a5c', boardEdge: '#0a2740', ink: '#10283f', paper: '#f7fbff',

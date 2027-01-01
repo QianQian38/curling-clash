@@ -4,6 +4,8 @@
 
 let ctx = null;
 let rumbleGain = null;
+let masterGain = null;
+let muted = false;
 
 function ensure() {
   if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return ctx; }
@@ -17,7 +19,9 @@ function ensure() {
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass'; filter.frequency.value = 240;
   rumbleGain = ctx.createGain(); rumbleGain.gain.value = 0;
-  src.connect(filter).connect(rumbleGain).connect(ctx.destination);
+  masterGain = ctx.createGain(); masterGain.gain.value = muted ? 0 : 1;
+  masterGain.connect(ctx.destination);
+  src.connect(filter).connect(rumbleGain).connect(masterGain);
   src.start();
   return ctx;
 }
@@ -39,7 +43,7 @@ function burst({ freq, type = 'bandpass', gain = 0.2, decay = 0.12, q = 1 }) {
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-  src.connect(filter).connect(g).connect(ctx.destination);
+  src.connect(filter).connect(g).connect(masterGain);
   src.start(t); src.stop(t + decay + 0.05);
 }
 
@@ -53,12 +57,33 @@ function tone({ freq, end, type = 'sine', gain = 0.12, decay = 0.25 }) {
   const g = ctx.createGain();
   g.gain.setValueAtTime(gain, t);
   g.gain.exponentialRampToValueAtTime(0.0001, t + decay);
-  osc.connect(g).connect(ctx.destination);
+  osc.connect(g).connect(masterGain);
   osc.start(t); osc.stop(t + decay + 0.05);
 }
 
 export const sound = {
   unlock() { ensure(); },
+  setMuted(m) { muted = m; if (masterGain) masterGain.gain.value = m ? 0 : 1; },
+  /** Arena crowd: a swell of filtered noise with a few whistles on top. */
+  cheer(big = false) {
+    if (!ensure()) return;
+    const t = ctx.currentTime;
+    const src = ctx.createBufferSource(); src.buffer = noiseBuffer(1.6);
+    const filter = ctx.createBiquadFilter(); filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(700, t);
+    filter.frequency.exponentialRampToValueAtTime(1300, t + 0.35);
+    filter.Q.value = 0.6;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(big ? 0.34 : 0.2, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
+    src.connect(filter).connect(g).connect(masterGain);
+    src.start(t); src.stop(t + 1.6);
+    if (big) [1568, 2093].forEach((f, i) =>
+      setTimeout(() => tone({ freq: f, end: f * 1.18, gain: 0.035, decay: 0.4 }), 180 + i * 160));
+  },
+  /** Soft chime when a stone settles on the button. */
+  button() { tone({ freq: 1319, gain: 0.07, decay: 0.5 }); tone({ freq: 1976, gain: 0.04, decay: 0.6 }); },
   release() { burst({ freq: 900, gain: 0.10, decay: 0.18 }); },
   /** Granite on granite: pitch and volume follow the impact. */
   collide(impact) {

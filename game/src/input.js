@@ -13,6 +13,9 @@ export function createInput(canvas) {
     released: false,
     restart: false,
     muted: false,
+    pause: false,         // P edge trigger
+    help: false,          // H edge trigger
+    difficulty: null,     // 'club' | 'pro' | 'world' from keys 1/2/3
   };
   const toStage = (event) => {
     const rect = canvas.getBoundingClientRect();
@@ -39,6 +42,11 @@ export function createInput(canvas) {
     if (e.code === 'KeyE') input.spin = 0.8;
     if (e.code === 'KeyR') input.restart = true;
     if (e.code === 'KeyM') input.muted = !input.muted;
+    if (e.code === 'KeyP' || e.code === 'Escape') input.pause = true;
+    if (e.code === 'KeyH') input.help = true;
+    if (e.code === 'Digit1') input.difficulty = 'club';
+    if (e.code === 'Digit2') input.difficulty = 'pro';
+    if (e.code === 'Digit3') input.difficulty = 'world';
   });
   window.addEventListener('keyup', (e) => {
     if (e.code === 'Space') { input.held = false; input.released = true; }
